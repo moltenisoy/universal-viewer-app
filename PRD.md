@@ -1,161 +1,154 @@
 # Planning Guide
 
-A professional multi-format document viewer application that enables users to view images, text files, PDFs, and Office documents in a tabbed interface with zoom, selection, and copy capabilities, designed for Windows desktop environments.
+A modern multimedia player application that supports audio and video playback with playlist management, media controls, and theme switching capabilities.
 
 **Experience Qualities**:
-1. **Professional** - Clean, desktop-application aesthetic that feels native to Windows with clear typography and structured layouts
-2. **Efficient** - Fast switching between multiple open documents with intuitive keyboard shortcuts and toolbar controls
-3. **Precise** - High-fidelity rendering that maintains document formatting with accurate zoom and selection tools
+1. **Immersive** - Full-screen capable media experience with cinematic controls that fade when not in use, focusing attention on content
+2. **Intuitive** - Familiar media controls that respond instantly with clear visual feedback and accessible keyboard shortcuts
+3. **Elegant** - Refined interface with smooth animations and a sophisticated dark/light theme system that adapts to user preference
 
 **Complexity Level**: Light Application (multiple features with basic state)
-This is a document viewing tool with tab management, file type detection, and rendering engines for different formats. It focuses on viewing capabilities rather than editing or complex workflows.
+A focused media player with file management, playback controls, and theme switching. It handles multiple media formats and provides playlist navigation without complex editing or streaming features.
 
 ## Essential Features
 
-### Multi-Format Document Viewer
-- **Functionality**: Renders images (PNG, JPG, SVG, etc.), text files (.txt, .json, .xml, .log), PDFs, and Office documents (.docx, .xlsx, .doc) in a unified viewer
-- **Purpose**: Provides a single interface for viewing all common document types with appropriate rendering for each format
-- **Trigger**: User opens files through a file selection dialog or drag-and-drop
-- **Progression**: User clicks "Open File" → File picker appears → User selects file(s) → Document opens in new tab → Content renders with appropriate viewer for file type
-- **Success criteria**: All supported file types render accurately with maintained formatting, colors, and layout
+### Multi-Format Media Playback
+- **Functionality**: Plays video (mp4, webm, mkv, avi, mov) and audio (mp3, wav, ogg, m4a) files using HTML5 media APIs with broad codec support
+- **Purpose**: Provides universal playback capability for common media formats in a browser environment
+- **Trigger**: User selects media files through file picker or drag-and-drop
+- **Progression**: User clicks "Open Files" → File picker appears → User selects one or multiple files → First file loads → Playback begins → Additional files queue in playlist
+- **Success criteria**: Video displays with correct aspect ratio, audio plays with clear quality, format detection is automatic, and playback is smooth without stuttering
 
-### Tabbed Interface
-- **Functionality**: Displays multiple open documents as tabs that users can switch between, close individually, or close all at once
-- **Purpose**: Allows efficient multi-document workflows without cluttering the interface
-- **Trigger**: Opening additional files or clicking between existing tabs
-- **Progression**: File opens → New tab appears in tab bar → User clicks tab to switch → Active document updates → Close button (×) removes tab
-- **Success criteria**: Tabs respond instantly, maintain document state when switching, and clearly indicate active tab
+### Playback Controls
+- **Functionality**: Standard media controls including Play/Pause, Stop, Previous/Next track, volume slider, mute toggle, and seek bar with time display
+- **Purpose**: Gives users complete control over media playback with familiar patterns
+- **Trigger**: User interacts with control buttons or uses keyboard shortcuts (Space, Arrow keys)
+- **Progression**: User clicks Play → Media starts → Progress bar advances → User adjusts volume → Audio level changes → User seeks → Playback jumps to position
+- **Success criteria**: Controls respond within 100ms, keyboard shortcuts work globally, progress bar is draggable, and time displays show current/total duration accurately
 
-### Text/Code Viewer
-- **Functionality**: Displays plain text and code files with syntax highlighting, line numbers, and text selection
-- **Purpose**: Makes code and structured text files readable with visual structure
-- **Trigger**: Opening .txt, .json, .xml, .log, or other text-based files
-- **Progression**: Text file opens → Content parses → Syntax highlighting applies based on file extension → User can select and copy text
-- **Success criteria**: Syntax highlighting works for JSON/XML/log formats, text is selectable, and copy operations preserve formatting
+### Playlist Navigation
+- **Functionality**: Displays loaded media files in a sidebar list with Previous/Next buttons that automatically advance through the queue
+- **Purpose**: Enables continuous playback across multiple files without manual intervention
+- **Trigger**: Multiple files are loaded, or user clicks Previous/Next buttons
+- **Progression**: Files load into playlist → Current track highlights → User clicks Next → Next file loads and plays → Auto-advance on completion → Loop back to first when end reached
+- **Success criteria**: Playlist shows all loaded files with active track highlighted, Previous/Next buttons wrap around list, and auto-play advances seamlessly
 
-### PDF Viewer
-- **Functionality**: Renders PDF documents page-by-page with navigation, text selection, and zoom controls
-- **Purpose**: Provides high-fidelity PDF viewing with native-like capabilities
-- **Trigger**: Opening .pdf files
-- **Progression**: PDF opens → Pages render via pdf.js → User navigates pages → Zoom controls scale content → Text selection enables copying
-- **Success criteria**: PDFs render accurately, text is selectable, images are visible, and multi-page navigation works smoothly
+### Theme Switching
+- **Functionality**: Toggle button that switches between dark and light interface themes, persisting preference across sessions
+- **Purpose**: Provides comfortable viewing in different lighting conditions and matches user aesthetic preference
+- **Trigger**: User clicks theme toggle button in header
+- **Progression**: User clicks theme icon → Interface transitions colors → New theme applies to all elements → Preference saves to storage → Theme persists on reload
+- **Success criteria**: Toggle is visible and accessible, transition is smooth (300ms), all UI elements adapt to both themes, and preference persists
 
-### Office Document Viewer
-- **Functionality**: Parses and displays Word documents (.docx, .doc) and Excel spreadsheets (.xlsx) with formatting preservation
-- **Purpose**: Enables viewing Office documents without requiring Office software
-- **Trigger**: Opening .docx, .doc, or .xlsx files
-- **Progression**: Office file opens → Parser extracts content → Renderer displays with tables, formatting, styles → User views structured content
-- **Success criteria**: Tables render as grids, text formatting (bold, italic) is visible, and spreadsheet cells display in proper rows/columns
-
-### Zoom Controls
-- **Functionality**: Toolbar buttons for zoom in (+), zoom out (-), fit to width, fit to page, and actual size (100%)
-- **Purpose**: Allows users to adjust document scale for readability and detail inspection
-- **Trigger**: User clicks zoom buttons or uses keyboard shortcuts
-- **Progression**: User clicks zoom control → Document scales → Content reflows or scales appropriately → Zoom level displays
-- **Success criteria**: All document types respond to zoom, content remains readable, and zoom level indicator updates
-
-### Selection & Copy
-- **Functionality**: Users can select text and images in documents and copy to clipboard
-- **Purpose**: Enables extracting content from documents for use elsewhere
-- **Trigger**: User drags to select text or clicks on copyable content
-- **Progression**: User selects content → Selection highlights → User copies (Ctrl+C or context menu) → Content copies to clipboard
-- **Success criteria**: Text selection works in all text-based formats, PDF text is extractable, and copy operations succeed
+### File Information Display
+- **Functionality**: Shows currently playing file name, duration, and format type in the player interface
+- **Purpose**: Keeps users informed about what's playing and helps identify files in playlist
+- **Trigger**: Media file loads or user switches tracks
+- **Progression**: File loads → Name displays in player header → Format badge appears → Duration calculates → Information updates on track change
+- **Success criteria**: File name truncates gracefully for long names, format detection is accurate, and duration shows in MM:SS format
 
 ## Edge Case Handling
 
-- **Large Files**: Show loading indicator for large PDFs or spreadsheets with many rows; implement virtual scrolling for Excel files
-- **Corrupted Files**: Display error message with file name when document fails to parse or render
-- **Unsupported Formats**: Show friendly message indicating file type is not supported with list of supported formats
-- **Empty Files**: Display "Empty document" message in viewer area
-- **No Files Open**: Show welcome screen with "Open File" prompt and supported formats list
-- **Memory Limits**: Close least-recently-used tabs when too many documents are open (>10 tabs)
+- **Unsupported Formats**: Display error message with format name and suggest compatible formats when file fails to load
+- **Corrupted Files**: Show "Unable to play file" notification and auto-advance to next track in playlist
+- **Empty Playlist**: Display welcome screen with "Open Files" prompt and list of supported formats
+- **Large Files**: Show loading spinner during file processing and buffer progress on seek bar
+- **No Audio Output**: Display muted icon and tooltip if system audio is unavailable or muted
+- **Rapid Track Switching**: Debounce navigation to prevent playback issues when user rapidly clicks Previous/Next
 
 ## Design Direction
 
-The design should evoke a professional desktop application with a Windows-native feel—think Visual Studio Code or Adobe Reader. Clean toolbars, subtle borders, and a focus on content visibility. The interface should feel solid, responsive, and purpose-built for document examination.
+The design should evoke modern streaming platforms like Spotify or Apple Music—sleek, content-focused, with elegant controls that enhance rather than distract from the media experience. The interface should feel polished, responsive, and cinematic.
 
 ## Color Selection
 
-A professional, neutral color scheme with deep grays and subtle blues for accents, creating a distraction-free viewing environment.
+A sophisticated dual-theme system with rich, saturated colors that create visual depth and atmosphere.
 
-- **Primary Color**: Deep slate blue (oklch(0.35 0.08 250)) - Professional, authoritative, used for active tabs and primary buttons
+- **Primary Color**: Vibrant purple (oklch(0.55 0.22 285)) - Bold, modern, used for active states and primary actions
 - **Secondary Colors**: 
-  - Light gray backgrounds (oklch(0.96 0 0)) for inactive UI areas
-  - Medium gray (oklch(0.65 0 0)) for secondary text and borders
-- **Accent Color**: Bright blue (oklch(0.55 0.15 250)) - Clear, actionable, used for hover states and interactive elements
+  - Deep charcoal (oklch(0.18 0 0)) for dark theme backgrounds
+  - Warm white (oklch(0.98 0.01 85)) for light theme backgrounds
+  - Slate gray (oklch(0.45 0.02 250)) for secondary text
+- **Accent Color**: Electric cyan (oklch(0.65 0.18 195)) - Energetic, attention-grabbing, used for progress indicators and hover states
 - **Foreground/Background Pairings**: 
-  - Background (Light gray #F5F5F5): Dark text (oklch(0.25 0 0)) - Ratio 11.2:1 ✓
-  - Primary (Deep slate #3A4D6B): White text (oklch(1 0 0)) - Ratio 5.8:1 ✓
-  - Accent (Bright blue #3B82F6): White text (oklch(1 0 0)) - Ratio 4.7:1 ✓
-  - Active tab: Primary background with white text for strong contrast
+  - Dark theme - Background (Charcoal oklch(0.18 0 0)): White text (oklch(0.98 0 0)) - Ratio 13.5:1 ✓
+  - Light theme - Background (Warm white oklch(0.98 0.01 85)): Dark text (oklch(0.22 0 0)) - Ratio 12.8:1 ✓
+  - Primary (Vibrant purple): White text (oklch(1 0 0)) - Ratio 5.2:1 ✓
+  - Accent (Electric cyan): Dark text (oklch(0.15 0 0)) - Ratio 6.8:1 ✓
 
 ## Font Selection
 
-Typography should prioritize readability for long documents while maintaining a technical, professional appearance. Use monospace for code and sans-serif for UI.
+Typography should be modern and clean with excellent readability at various sizes, combining geometric sans-serif for UI with tabular numerals for time displays.
 
 - **Typographic Hierarchy**: 
-  - App UI (Toolbars/Tabs): Inter Medium/14px/normal tracking - Clean sans-serif for interface
-  - Document Text: System UI/16px/1.6 line height - Default for rendered documents
-  - Code Viewer: JetBrains Mono/14px/1.5 line height - Monospace with excellent clarity
-  - Tab Labels: Inter Medium/13px/tight tracking - Compact but readable
-  - Zoom Indicator: Inter Regular/12px - Subtle status text
+  - App Title: Space Grotesk Bold/24px/tight tracking - Distinctive, modern personality
+  - Track Name: Space Grotesk Medium/18px/normal tracking - Clear hierarchy for current media
+  - Controls/UI: Inter Medium/14px/normal tracking - Clean, highly legible
+  - Time Display: JetBrains Mono Regular/13px/tabular nums - Fixed-width for time stability
+  - Playlist Items: Inter Regular/14px/1.4 line height - Comfortable reading in lists
+  - Format Badges: Inter SemiBold/11px/uppercase/wide tracking - Compact technical info
 
 ## Animations
 
-Animations should feel immediate and purposeful, reinforcing user actions without creating delays. Focus on state transitions and loading feedback.
+Animations should feel fluid and responsive, creating a premium experience that guides attention without creating delays.
 
-- **Tab Switching**: 150ms fade transition when changing active tab—smooth but instant feeling
-- **Zoom Operations**: 200ms scale animation with ease-out curve when zooming documents
-- **Button Hover**: 100ms background color transition for toolbar buttons
-- **Loading States**: Subtle spinner fade-in after 300ms delay (prevents flash for fast loads)
-- **Tab Open/Close**: 200ms slide and fade for new tabs, fade-out for closed tabs
-- **No animation on**: Document scrolling, text selection, or content rendering
+- **Play/Pause Transition**: 200ms morph animation between play and pause icons using framer-motion
+- **Volume Slider**: 150ms smooth expansion on hover, revealing full slider from compact icon
+- **Progress Bar**: Continuous smooth animation with 100ms spring response on drag
+- **Track Change**: 300ms crossfade between media items, 200ms slide animation for playlist highlight
+- **Theme Toggle**: 400ms smooth color transition across all elements with ease-in-out curve
+- **Control Fade**: 2-second delay then 300ms fade-out when mouse is idle over video (fullscreen mode)
+- **Loading State**: Pulsing animation on file icons while buffering, fade-in for newly loaded media
 
 ## Component Selection
 
 - **Components**: 
-  - `Tabs` for document switching with custom styling for horizontal layout
-  - `Button` for toolbar actions (zoom, open file) with icon-only variants
-  - `ScrollArea` for document content rendering with smooth scrollbars
-  - `Separator` for visual division between toolbar and content area
-  - `Dialog` for error messages and unsupported file warnings
-  - `Tooltip` for toolbar button hints (Zoom In, Zoom Out, etc.)
-  - Custom `FileViewer` component that switches rendering based on file type
-  - Custom `TextViewer` with highlight.js integration for syntax
-  - Custom `PDFViewer` wrapping pdf.js canvas rendering
-  - Custom `OfficeViewer` using mammoth/sheetjs for parsing
+  - `Card` for player container with shadow and rounded corners
+  - `Button` for all control buttons with icon-only variants
+  - `Slider` for volume and seek controls with custom track styling
+  - `ScrollArea` for playlist with smooth scrolling behavior
+  - `Switch` or `Button` with icon for theme toggle
+  - `Badge` for media format indicators (MP4, MP3, etc.)
+  - `Separator` between control groups and playlist sections
+  - `Tooltip` for control button labels on hover
+  - Custom `VideoPlayer` component wrapping HTML5 video element
+  - Custom `AudioPlayer` component with visualizer waveform
+  - Custom `PlaylistItem` component with hover actions
 
 - **Customizations**: 
-  - Tab bar with fixed height (48px) and horizontal scrolling for many tabs
-  - Toolbar with grouped buttons and dividers between action groups
-  - Custom zoom level indicator showing percentage (75%, 100%, 150%)
-  - Code viewer with line numbers in gutter (gray background, right-aligned)
-  - PDF page navigator showing "Page X of Y"
+  - Progress bar with hover preview showing time tooltip at cursor position
+  - Volume slider that expands vertically from icon on hover
+  - Playlist items with play icon appearing on hover, active state with accent border
+  - Full-screen mode with overlay controls that auto-hide after inactivity
+  - Custom audio visualizer using Web Audio API for audio-only files
+  - Time display with current/total format (2:34 / 5:12)
 
 - **States**: 
-  - Tabs: Default (gray bg), Active (primary color bg), Hover (slight darken)
-  - Buttons: Rest, Hover (accent tint), Active (pressed state), Disabled (50% opacity)
-  - Document area: Loading (centered spinner), Error (warning icon + message), Empty (welcome text)
-  - Zoom: Min (25%), Max (400%), with visual feedback on limit reach
+  - Play button: Morphs to Pause icon when playing, Stop resets to beginning
+  - Controls: Default, Hover (scale 1.05 + accent color), Active (pressed), Disabled (opacity 40%)
+  - Playlist items: Default, Hover (background tint), Active/Playing (accent border + bold text), Loading (skeleton pulse)
+  - Progress bar: Dragging (larger thumb), Buffering (striped background), Complete (solid accent color)
+  - Theme toggle: Sun icon for light mode, Moon icon for dark mode, smooth rotation on switch
 
 - **Icon Selection**: 
-  - File operations: `FolderOpen` (open file)
-  - Zoom: `MagnifyingGlassPlus` (zoom in), `MagnifyingGlassMinus` (zoom out)
-  - View modes: `ArrowsOut` (fit width), `FrameCorners` (fit page), `TextAa` (actual size)
-  - Navigation: `CaretLeft`/`CaretRight` for PDF pages
-  - Tab close: `X` icon on each tab
-  - File types: `FileText`, `FilePdf`, `FileCode`, `MicrosoftExcelLogo`, `MicrosoftWordLogo`
+  - Playback: `Play`, `Pause`, `Stop`, `SkipBack`, `SkipForward` from Phosphor icons
+  - Volume: `SpeakerHigh`, `SpeakerLow`, `SpeakerSlash` (muted)
+  - View: `Playlist`, `Queue`, `Repeat`, `Shuffle` for future features
+  - Theme: `Sun` (light mode), `Moon` (dark mode)
+  - File actions: `FolderOpen`, `MusicNotes`, `VideoCamera`
+  - Playlist: `DotsThreeVertical` for item actions
 
 - **Spacing**: 
-  - Toolbar padding: `px-4 py-2` with `gap-2` between button groups
-  - Tab padding: `px-4 py-3` for comfortable click targets
-  - Document content: `p-8` for comfortable reading margins
-  - Button groups: `gap-1` for tight clustering, `gap-4` between groups
-  - Toolbar to content: 1px border separator
+  - Player container: `p-6` with responsive adjustment to `p-4` on mobile
+  - Control bar: `gap-3` between button groups, `gap-1` within groups
+  - Playlist items: `px-4 py-3` for comfortable touch targets
+  - Video area: Full width with 16:9 aspect ratio maintained, black letterboxing
+  - Control groups: 4-column grid (Previous/Play/Pause/Stop | Seek Bar | Volume | Next)
 
 - **Mobile**: 
-  - This is a desktop-focused application (Windows environment)
-  - On smaller screens: Stack toolbar vertically, reduce zoom controls to dropdown
-  - Tabs switch to dropdown selector instead of horizontal bar when width < 768px
-  - Document area remains scrollable with touch gestures on tablets
-  - Minimum supported width: 640px (below this, show "desktop required" message)
+  - Responsive breakpoints at 768px and 640px
+  - Below 768px: Stack controls vertically, collapse playlist to bottom sheet
+  - Touch-optimized controls with 44px minimum touch targets
+  - Swipe gestures: Left/right to skip tracks, up to show playlist
+  - Full-screen by default on mobile for video, controls overlay at bottom
+  - Volume control switches to system volume on mobile devices
