@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { MediaFile, ImageFile } from '@/lib/types'
+import { MediaFile, ImageFile, DocumentFile } from '@/lib/types'
 import { PlayerControls } from '@/components/PlayerControls'
 import { Playlist } from '@/components/Playlist'
 import { FileDropZone } from '@/components/FileDropZone'
 import { ImageTabs } from '@/components/ImageTabs'
+import { DocumentTabs } from '@/components/DocumentTabs'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -12,13 +13,15 @@ import { Moon, Sun } from '@phosphor-icons/react'
 import { useMediaPlayer } from '@/hooks/use-media-player'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
+import { processTextFile } from '@/lib/document-processor'
 
 function App() {
   const [theme, setTheme] = useKV<'light' | 'dark'>('theme', 'dark')
   const [playlist, setPlaylist] = useState<MediaFile[]>([])
   const [imageCollection, setImageCollection] = useState<ImageFile[]>([])
+  const [documentCollection, setDocumentCollection] = useState<DocumentFile[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [activeView, setActiveView] = useState<'media' | 'images'>('media')
+  const [activeView, setActiveView] = useState<'media' | 'images' | 'documents'>('media')
   const currentMedia = playlist[currentIndex] || null
 
   const {
@@ -40,7 +43,7 @@ function App() {
     document.documentElement.classList.toggle('light', theme === 'light')
   }, [theme])
 
-  const addFiles = (files: File[]) => {
+  const addFiles = async (files: File[]) => {
     const imageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/svg+xml', 'image/webp']
     const mediaTypes = [
       'video/mp4',
@@ -52,11 +55,19 @@ function App() {
       'audio/ogg',
       'audio/webm',
     ]
+    const textTypes = ['text/plain', 'text/xml', 'application/json', 'text/log', 'application/xml']
+    const documentTypes = {
+      'application/pdf': 'pdf' as const,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx' as const,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx' as const,
+      'application/msword': 'doc' as const,
+    }
 
     const newImages: ImageFile[] = []
     const newMedia: MediaFile[] = []
+    const newDocuments: DocumentFile[] = []
 
-    files.forEach(file => {
+    for (const file of files) {
       if (imageTypes.some(type => file.type === type || file.type.includes(type.split('/')[1]))) {
         const imageFile: ImageFile = {
           id: `${Date.now()}-${Math.random()}`,
@@ -75,10 +86,38 @@ function App() {
           file,
         }
         newMedia.push(mediaFile)
+      } else if (textTypes.some(type => file.type === type) || 
+                 file.name.match(/\.(txt|xml|json|log|js|ts|tsx|jsx|css|html|py|java|cpp|c|cs|php|rb|go|rs|sql|sh|yml|yaml|md)$/i)) {
+        try {
+          const content = await processTextFile(file)
+          const documentFile: DocumentFile = {
+            id: `${Date.now()}-${Math.random()}`,
+            name: file.name,
+            type: 'text',
+            url: URL.createObjectURL(file),
+            file,
+            content,
+            loaded: true,
+          }
+          newDocuments.push(documentFile)
+        } catch (error) {
+          toast.error(`Failed to load text file: ${file.name}`)
+        }
+      } else if (file.type in documentTypes) {
+        const docType = documentTypes[file.type as keyof typeof documentTypes]
+        const documentFile: DocumentFile = {
+          id: `${Date.now()}-${Math.random()}`,
+          name: file.name,
+          type: docType,
+          url: URL.createObjectURL(file),
+          file,
+          loaded: false,
+        }
+        newDocuments.push(documentFile)
       } else {
         toast.error(`Unsupported format: ${file.name}`)
       }
-    })
+    }
 
     if (newImages.length > 0) {
       setImageCollection(prev => [...prev, ...newImages])
@@ -92,10 +131,16 @@ function App() {
       
       if (playlist.length === 0) {
         setCurrentIndex(0)
-        if (newImages.length === 0) {
+        if (newImages.length === 0 && newDocuments.length === 0) {
           setActiveView('media')
         }
       }
+    }
+
+    if (newDocuments.length > 0) {
+      setDocumentCollection(prev => [...prev, ...newDocuments])
+      toast.success(`Added ${newDocuments.length} document(s)`)
+      setActiveView('documents')
     }
   }
 
@@ -151,6 +196,11 @@ function App() {
     setImageCollection(prev => prev.filter((_, i) => i !== index))
   }
 
+  const handleRemoveDocument = (index: number) => {
+    setDocumentCollection(prev => prev.filter((_, i) => i !== index))
+    toast.success('Document removed')
+  }
+
   const toggleTheme = () => {
     setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light')
   }
@@ -198,10 +248,11 @@ function App() {
           </Button>
         </div>
 
-        <Tabs value={activeView} onValueChange={(val) => setActiveView(val as 'media' | 'images')} className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
+        <Tabs value={activeView} onValueChange={(val) => setActiveView(val as 'media' | 'images' | 'documents')} className="w-full">
+          <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-6">
             <TabsTrigger value="media">Media Player</TabsTrigger>
             <TabsTrigger value="images">Image Viewer</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
           </TabsList>
 
           <TabsContent value="media" className="mt-0">
@@ -289,6 +340,19 @@ function App() {
                 <ImageTabs
                   images={imageCollection}
                   onRemoveImage={handleRemoveImage}
+                />
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="documents" className="mt-0">
+            <div className="h-[calc(100vh-240px)] min-h-[500px]">
+              {documentCollection.length === 0 ? (
+                <FileDropZone onFilesAdded={addFiles} />
+              ) : (
+                <DocumentTabs
+                  documents={documentCollection}
+                  onRemoveDocument={handleRemoveDocument}
                 />
               )}
             </div>

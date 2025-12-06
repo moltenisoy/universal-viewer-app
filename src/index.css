@@ -88,3 +88,94 @@
   --radius-2xl: calc(var(--radius) * 3);
   --radius-full: 9999px;
 }
+
+.office-document {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: #000;
+}
+
+.office-document p {
+  margin-bottom: 1em;
+}
+
+.office-document h1,
+.office-document h2,
+.office-document h3,
+.office-document h4,
+.office-document h5,
+.office-document h6 {
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+}
+
+.office-document ul,
+.office-document ol {
+  margin-left: 2em;
+  margin-bottom: 1em;
+}
+
+.office-document table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+
+.office-document td,
+.office-document th {
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.office-document th {
+  background-color: #f2f2f2;
+  font-weight: 600;
+}
+
+.office-document img {
+  max-width: 100%;
+  height: auto;
+}
+
+.xlsx-document {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.xlsx-sheet {
+  margin-bottom: 2rem;
+}
+
+.xlsx-sheet-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #ddd;
+  color: #333;
+}
+
+.xlsx-document table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.xlsx-document td,
+.xlsx-document th {
+  border: 1px solid #d0d0d0;
+  padding: 6px 10px;
+  text-align: left;
+  background-color: #fff;
+}
+
+.xlsx-document th {
+  background-color: #f8f8f8;
+  font-weight: 600;
+  color: #333;
+}
+
+.xlsx-document tr:hover td {
+  background-color: #f5f5f5;
+}

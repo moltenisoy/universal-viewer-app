@@ -1,6 +1,6 @@
 # Multimedia Viewer Application
 
-A powerful, browser-based multimedia application that handles audio, video, and image viewing with advanced features including tabbed image navigation, zoom/pan controls, playlist management, theme customization, and an intuitive interface for seamless media consumption.
+A powerful, browser-based multimedia application that handles audio, video, image viewing, and document viewing (PDF, Office, text files) with advanced features including tabbed navigation, zoom/pan controls, playlist management, theme customization, syntax highlighting, and an intuitive interface for seamless media consumption.
 
 **Experience Qualities**:
 1. **Immersive** - Full-screen capable viewer with distraction-free viewing that puts content first
@@ -8,7 +8,7 @@ A powerful, browser-based multimedia application that handles audio, video, and 
 3. **Intuitive** - Clear, recognizable controls that work exactly as expected without learning curve
 
 **Complexity Level**: Complex Application (advanced functionality with multiple views)
-This is a sophisticated multimedia application with tabbed interface for images, playlist management for media, advanced image controls (zoom, pan, pre-loading), file handling, playback controls, and theme switching - requiring careful state management across multiple independent viewers.
+This is a sophisticated multimedia application with tabbed interface for images, documents (PDF, Office, text), playlist management for media, advanced image controls (zoom, pan, pre-loading), document rendering with syntax highlighting, file handling, playback controls, and theme switching - requiring careful state management across multiple independent viewers.
 
 ## Essential Features
 
@@ -89,6 +89,34 @@ This is a sophisticated multimedia application with tabbed interface for images,
 - **Progression**: User confirms → Image removed from collection → Navigation adjusts → Next image displayed or tab closes if last
 - **Success criteria**: Safe removal with confirmation, proper index adjustment, graceful handling of last image removal
 
+### Document Viewing (Text/Code)
+- **Functionality**: Display text and code files (.txt, .xml, .json, .log, .js, .ts, etc.) with syntax highlighting
+- **Purpose**: Enable quick review and inspection of text-based documents with proper formatting
+- **Trigger**: User drops or opens text/code files
+- **Progression**: File loads → Content parsed → Syntax highlighted based on file extension → Displayed in scrollable viewer with copy functionality
+- **Success criteria**: Text renders correctly, syntax highlighting applied appropriately, text selection and copying works smoothly, zoom controls function properly
+
+### Document Viewing (PDF)
+- **Functionality**: Render PDF files with high fidelity using pdf.js, with page navigation and text selection
+- **Purpose**: View PDF documents with professional quality rendering and interaction
+- **Trigger**: User drops or opens PDF files
+- **Progression**: PDF loads → First page renders → User can navigate pages → Text and images can be selected and copied → Zoom controls adjust view scale
+- **Success criteria**: PDFs render accurately, page navigation is smooth, text selection works, zoom maintains quality, loading states are clear
+
+### Document Viewing (Office Documents)
+- **Functionality**: Parse and display Word (.docx, .doc) and Excel (.xlsx) files with formatting preserved
+- **Purpose**: View Office documents with tables, grids, and formatting as close to the original as possible
+- **Trigger**: User drops or opens Office files
+- **Progression**: File loads → Content parsed via mammoth/sheetjs → HTML representation generated → Displayed with preserved formatting → Text can be selected and copied
+- **Success criteria**: Documents render with proper formatting, tables display correctly, text selection works, zoom controls function, sheet tabs visible for Excel files
+
+### Document Tab Management
+- **Functionality**: Open multiple documents in independent tabs with zoom controls
+- **Purpose**: Enable efficient document review and comparison across multiple files
+- **Trigger**: New document opens (new tab), user clicks tab, user closes tab
+- **Progression**: Document opens → Tab appears in bar → User clicks tab → That document becomes active → Close button removes tab → Zoom controls affect active document
+- **Success criteria**: Each tab maintains independent state, smooth tab switching, clear active indicator, zoom controls work per-document
+
 ## Edge Case Handling
 
 - **Unsupported Format**: Show clear error toast, skip to next valid file, don't crash application
@@ -98,12 +126,16 @@ This is a sophisticated multimedia application with tabbed interface for images,
 - **Large File Loading**: Show loading state, prevent duplicate loads during file processing
 - **Rapid Control Clicks**: Debounce state changes to prevent UI thrashing
 - **Browser Compatibility**: Fallback to basic controls if advanced features unsupported
-- **Maximum Zoom Limits**: Prevent excessive zoom that causes performance issues (max 500%, min 10%)
+- **Maximum Zoom Limits**: Prevent excessive zoom that causes performance issues (max 500%, min 50%)
 - **Image Load Failures**: Display error state in tab, allow retry or removal
 - **Tab Overflow**: Scroll tab bar horizontally when too many tabs open
 - **Memory Management**: Limit pre-loaded images to prevent excessive memory usage (4 images max)
-- **Empty Tab State**: Show helpful drop zone when no image loaded in viewer
+- **Empty Tab State**: Show helpful drop zone when no viewer loaded
 - **Concurrent File Drops**: Queue file processing to prevent race conditions
+- **PDF Loading Errors**: Show error message with retry option, don't crash viewer
+- **Office Parse Failures**: Display error with file details, allow user to continue with other documents
+- **Large Text Files**: Efficiently render large text files without freezing UI
+- **Text Encoding Issues**: Handle various text encodings gracefully, show readable content when possible
 
 ## Design Direction
 
@@ -175,6 +207,10 @@ Balance: Most interactions should be crisp and instant. Save more expressive ani
 - Drag-and-drop zone component with visual feedback states
 - Custom time display component with elapsed/remaining toggle
 - Custom image pre-loader utility for background loading
+- Custom text viewer with syntax highlighting (highlight.js integration)
+- Custom PDF viewer with page navigation (pdf.js integration)
+- Custom Office document viewer (mammoth/sheetjs integration)
+- Custom document tab manager with independent zoom controls per document
 
 **States**:
 - Buttons: Subtle scale on hover (scale-105), accent color on active, muted when disabled
@@ -201,6 +237,12 @@ Balance: Most interactions should be crisp and instant. Save more expressive ani
 - Delete: `Trash` - Remove from collection
 - Close Tab: `X` - Close current tab
 - Image: `Image` - Image file indicator
+- Text File: `FileText` - Text document indicator
+- PDF: `FilePdf` - PDF document indicator
+- Word Doc: `FileDoc` - Word document indicator
+- Excel: `Table` - Spreadsheet indicator
+- Copy: `Copy` - Copy to clipboard
+- Check: `Check` - Confirmation indicator
 
 **Spacing**:
 - Control button groups: gap-2 (8px)
@@ -211,6 +253,8 @@ Balance: Most interactions should be crisp and instant. Save more expressive ani
 - Inline controls: gap-3 (12px)
 - Tab bar: gap-1 (4px)
 - Image viewer: Full viewport with controlled padding
+- Document viewer: p-8 (32px) for content padding
+- Code viewer: p-6 (24px) with proper line spacing
 
 **Mobile**:
 - Stack controls vertically below media on <768px
@@ -220,5 +264,7 @@ Balance: Most interactions should be crisp and instant. Save more expressive ani
 - Make progress bar taller for easier seeking
 - Full-width media player with controls overlaying on tap
 - Tabs scroll horizontally with swipe gesture
-- Zoom controls appear as overlay buttons on image
+- Zoom controls appear as overlay buttons on images and documents
 - Pinch-to-zoom support for touch devices
+- Document viewers adapt to smaller screens with responsive text sizing
+- Code viewers maintain readability with horizontal scrolling when needed
