@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { MediaFile } from '@/lib/types'
+import { MediaFile, ImageFile } from '@/lib/types'
 import { PlayerControls } from '@/components/PlayerControls'
 import { Playlist } from '@/components/Playlist'
 import { FileDropZone } from '@/components/FileDropZone'
+import { ImageTabs } from '@/components/ImageTabs'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Moon, Sun } from '@phosphor-icons/react'
 import { useMediaPlayer } from '@/hooks/use-media-player'
 import { toast } from 'sonner'
@@ -14,7 +16,9 @@ import { Toaster } from '@/components/ui/sonner'
 function App() {
   const [theme, setTheme] = useKV<'light' | 'dark'>('theme', 'dark')
   const [playlist, setPlaylist] = useState<MediaFile[]>([])
+  const [imageCollection, setImageCollection] = useState<ImageFile[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [activeView, setActiveView] = useState<'media' | 'images'>('media')
   const currentMedia = playlist[currentIndex] || null
 
   const {
@@ -37,7 +41,8 @@ function App() {
   }, [theme])
 
   const addFiles = (files: File[]) => {
-    const supportedTypes = [
+    const imageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/svg+xml', 'image/webp']
+    const mediaTypes = [
       'video/mp4',
       'video/webm',
       'video/ogg',
@@ -48,28 +53,48 @@ function App() {
       'audio/webm',
     ]
 
-    const newMediaFiles: MediaFile[] = files
-      .filter(file => {
-        const isSupported = supportedTypes.some(type => file.type.includes(type.split('/')[1]))
-        if (!isSupported) {
-          toast.error(`Unsupported format: ${file.name}`)
-        }
-        return isSupported
-      })
-      .map(file => ({
-        id: `${Date.now()}-${Math.random()}`,
-        name: file.name,
-        type: file.type.startsWith('video/') ? 'video' : 'audio',
-        url: URL.createObjectURL(file),
-        file,
-      }))
+    const newImages: ImageFile[] = []
+    const newMedia: MediaFile[] = []
 
-    if (newMediaFiles.length > 0) {
-      setPlaylist(prev => [...prev, ...newMediaFiles])
-      toast.success(`Added ${newMediaFiles.length} file(s) to playlist`)
+    files.forEach(file => {
+      if (imageTypes.some(type => file.type === type || file.type.includes(type.split('/')[1]))) {
+        const imageFile: ImageFile = {
+          id: `${Date.now()}-${Math.random()}`,
+          name: file.name,
+          url: URL.createObjectURL(file),
+          file,
+          loaded: false,
+        }
+        newImages.push(imageFile)
+      } else if (mediaTypes.some(type => file.type.includes(type.split('/')[1]))) {
+        const mediaFile: MediaFile = {
+          id: `${Date.now()}-${Math.random()}`,
+          name: file.name,
+          type: file.type.startsWith('video/') ? 'video' : 'audio',
+          url: URL.createObjectURL(file),
+          file,
+        }
+        newMedia.push(mediaFile)
+      } else {
+        toast.error(`Unsupported format: ${file.name}`)
+      }
+    })
+
+    if (newImages.length > 0) {
+      setImageCollection(prev => [...prev, ...newImages])
+      toast.success(`Added ${newImages.length} image(s)`)
+      setActiveView('images')
+    }
+
+    if (newMedia.length > 0) {
+      setPlaylist(prev => [...prev, ...newMedia])
+      toast.success(`Added ${newMedia.length} media file(s)`)
       
       if (playlist.length === 0) {
         setCurrentIndex(0)
+        if (newImages.length === 0) {
+          setActiveView('media')
+        }
       }
     }
   }
@@ -122,6 +147,10 @@ function App() {
     toast.success('Removed from playlist')
   }
 
+  const handleRemoveImage = (index: number) => {
+    setImageCollection(prev => prev.filter((_, i) => i !== index))
+  }
+
   const toggleTheme = () => {
     setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light')
   }
@@ -154,7 +183,7 @@ function App() {
       
       <div className="container mx-auto p-4 lg:p-8 max-w-7xl">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">Media Player</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Multimedia Viewer</h1>
           <Button
             variant="outline"
             size="icon"
@@ -169,80 +198,102 @@ function App() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="w-full overflow-hidden bg-black">
-              {!currentMedia ? (
-                <div className="aspect-video flex items-center justify-center bg-secondary/50">
-                  <p className="text-muted-foreground text-lg">No media loaded</p>
-                </div>
-              ) : currentMedia.type === 'video' ? (
-                <video
-                  ref={mediaRef as React.RefObject<HTMLVideoElement>}
-                  className="w-full h-full"
-                  controls={false}
-                />
-              ) : (
-                <div className="aspect-video flex flex-col items-center justify-center bg-gradient-to-br from-secondary via-card to-secondary/50 relative overflow-hidden">
-                  <audio
-                    ref={mediaRef as React.RefObject<HTMLAudioElement>}
-                    className="hidden"
-                  />
-                  <div className="absolute inset-0 opacity-10">
-                    <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,currentColor_10px,currentColor_20px)]" />
-                  </div>
-                  <div className="relative z-10 text-center p-8">
-                    <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/20 flex items-center justify-center">
-                      <div className="w-16 h-16 rounded-full bg-primary/40 flex items-center justify-center">
-                        <div className="w-8 h-8 rounded-full bg-primary animate-pulse" />
+        <Tabs value={activeView} onValueChange={(val) => setActiveView(val as 'media' | 'images')} className="w-full">
+          <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
+            <TabsTrigger value="media">Media Player</TabsTrigger>
+            <TabsTrigger value="images">Image Viewer</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="media" className="mt-0">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <Card className="w-full overflow-hidden bg-black">
+                  {!currentMedia ? (
+                    <div className="aspect-video flex items-center justify-center bg-secondary/50">
+                      <p className="text-muted-foreground text-lg">No media loaded</p>
+                    </div>
+                  ) : currentMedia.type === 'video' ? (
+                    <video
+                      ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                      className="w-full h-full"
+                      controls={false}
+                    />
+                  ) : (
+                    <div className="aspect-video flex flex-col items-center justify-center bg-gradient-to-br from-secondary via-card to-secondary/50 relative overflow-hidden">
+                      <audio
+                        ref={mediaRef as React.RefObject<HTMLAudioElement>}
+                        className="hidden"
+                      />
+                      <div className="absolute inset-0 opacity-10">
+                        <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,currentColor_10px,currentColor_20px)]" />
+                      </div>
+                      <div className="relative z-10 text-center p-8">
+                        <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/20 flex items-center justify-center">
+                          <div className="w-16 h-16 rounded-full bg-primary/40 flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-full bg-primary animate-pulse" />
+                          </div>
+                        </div>
+                        <h3 className="text-2xl font-semibold mb-2 truncate max-w-md">
+                          {currentMedia.name}
+                        </h3>
+                        <p className="text-muted-foreground">Audio Playback</p>
                       </div>
                     </div>
-                    <h3 className="text-2xl font-semibold mb-2 truncate max-w-md">
-                      {currentMedia.name}
-                    </h3>
-                    <p className="text-muted-foreground">Audio Playback</p>
-                  </div>
-                </div>
+                  )}
+                </Card>
+
+                <PlayerControls
+                  playbackState={playbackState}
+                  currentTime={currentTime}
+                  duration={duration}
+                  volume={volume}
+                  isMuted={isMuted}
+                  onPlay={play}
+                  onPause={pause}
+                  onStop={stop}
+                  onPrevious={handlePrevious}
+                  onNext={handleNext}
+                  onSeek={seek}
+                  onVolumeChange={changeVolume}
+                  onToggleMute={toggleMute}
+                  hasMedia={!!currentMedia}
+                  canGoPrevious={playlist.length > 0}
+                  canGoNext={playlist.length > 0}
+                />
+
+                {playlist.length === 0 && (
+                  <FileDropZone onFilesAdded={addFiles} />
+                )}
+              </div>
+
+              <div className="lg:col-span-1 space-y-6">
+                <Playlist
+                  files={playlist}
+                  currentIndex={currentIndex}
+                  onSelect={handleSelectTrack}
+                  onRemove={handleRemoveTrack}
+                />
+
+                {playlist.length > 0 && (
+                  <FileDropZone onFilesAdded={addFiles} />
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="images" className="mt-0">
+            <div className="h-[calc(100vh-240px)] min-h-[500px]">
+              {imageCollection.length === 0 ? (
+                <FileDropZone onFilesAdded={addFiles} />
+              ) : (
+                <ImageTabs
+                  images={imageCollection}
+                  onRemoveImage={handleRemoveImage}
+                />
               )}
-            </Card>
-
-            <PlayerControls
-              playbackState={playbackState}
-              currentTime={currentTime}
-              duration={duration}
-              volume={volume}
-              isMuted={isMuted}
-              onPlay={play}
-              onPause={pause}
-              onStop={stop}
-              onPrevious={handlePrevious}
-              onNext={handleNext}
-              onSeek={seek}
-              onVolumeChange={changeVolume}
-              onToggleMute={toggleMute}
-              hasMedia={!!currentMedia}
-              canGoPrevious={playlist.length > 0}
-              canGoNext={playlist.length > 0}
-            />
-
-            {playlist.length === 0 && (
-              <FileDropZone onFilesAdded={addFiles} />
-            )}
-          </div>
-
-          <div className="lg:col-span-1 space-y-6">
-            <Playlist
-              files={playlist}
-              currentIndex={currentIndex}
-              onSelect={handleSelectTrack}
-              onRemove={handleRemoveTrack}
-            />
-
-            {playlist.length > 0 && (
-              <FileDropZone onFilesAdded={addFiles} />
-            )}
-          </div>
-        </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   )
